@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>臺灣蝴蝶 Wiki 系統</title>
+    <style>
+        :root { --primary: #27ae60; --sidebar-bg: #2c3e50; }
+        body { font-family: sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; background: #f4f7f6; }
+        #sidebar { width: 300px; background: var(--sidebar-bg); color: white; display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 20px; background: #1a252f; text-align: center; }
+        .sidebar-list { flex: 1; overflow-y: auto; }
+        .family-name { padding: 12px 20px; background: #34495e; cursor: pointer; font-weight: bold; border-bottom: 1px solid #2c3e50; }
+        .species-list { background: #1e272e; display: none; }
+        .species-item { padding: 8px 35px; cursor: pointer; color: #bdc3c7; font-size: 0.9em; border-bottom: 1px solid #2c3e50; }
+        .species-item:hover { background: var(--primary); color: white; }
+
+        #main { flex: 1; overflow-y: auto; padding: 40px; }
+        #welcome { text-align: center; margin-top: 100px; color: #7f8c8d; }
+        .view-mode, .edit-mode { display: none; }
+        
+        .species-title { color: var(--primary); font-size: 2.5em; border-left: 10px solid var(--primary); padding-left: 20px; }
+        .desc-box { background: white; padding: 30px; border-radius: 12px; line-height: 1.8; margin-bottom: 30px; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .gallery img { width: 100%; border-radius: 10px; border: 1px solid #ddd; }
+        
+        #editor { width: 100%; height: 400px; padding: 15px; font-size: 1em; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 20px; }
+        .btn { padding: 10px 20px; border-radius: 5px; cursor: pointer; border: none; font-weight: bold; }
+        .btn-edit { background: var(--primary); color: white; }
+        .btn-save { background: #2980b9; color: white; }
+        .btn-cancel { background: #95a5a6; color: white; margin-left: 10px; }
+        .upload-area { margin-top: 30px; background: #eee; padding: 20px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <div class="sidebar-header">🦋 蝴蝶 Wiki 伺服器</div>
+        <div class="sidebar-list" id="sidebar-list"></div>
+    </div>
+    
+    <div id="main">
+        <div id="welcome"><h1>請選擇蝴蝶開始編輯</h1></div>
+        
+        <div id="view-section" class="view-mode">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h1 id="view-name" class="species-title"></h1>
+                <button class="btn btn-edit" onclick="enterEditMode()">編輯文字 / 新增圖片</button>
+            </div>
+            <div id="view-desc" class="desc-box"></div>
+            <div id="view-gallery" class="gallery"></div>
+        </div>
+
+        <div id="edit-section" class="edit-mode">
+            <h1 id="edit-name" class="species-title">編輯中...</h1>
+            <textarea id="editor"></textarea>
+            <div>
+                <button class="btn btn-save" onclick="saveChanges()">儲存內容</button>
+                <button class="btn btn-cancel" onclick="exitEditMode()">取消</button>
+            </div>
+            
+            <div class="upload-area">
+                <h3>新增本地圖片</h3>
+                <input type="file" id="file-input" accept="image/*">
+                <button class="btn btn-save" onclick="uploadImage()">上傳</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = {};
+        let currentSp = null;
+        let currentFamily = null;
+
+        async function init() {
+            const r = await fetch('/api/data');
+            db = await r.json();
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('sidebar-list');
+            list.innerHTML = '';
+            for (const family in db) {
+                const group = document.createElement('div');
+                group.innerHTML = `<div class="family-name" onclick="toggleSList(this)">${family}</div>`;
+                const sList = document.createElement('div');
+                sList.className = 'species-list';
+                db[family].forEach(sp => {
+                    const item = document.createElement('div');
+                    item.className = 'species-item';
+                    item.innerText = sp.name;
+                    item.onclick = () => selectSpecies(family, sp);
+                    sList.appendChild(item);
+                });
+                group.appendChild(sList);
+                list.appendChild(group);
+            }
+        }
+
+        function toggleSList(el) {
+            const next = el.nextElementSibling;
+            next.style.display = next.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function selectSpecies(family, sp) {
+            currentSp = sp;
+            currentFamily = family;
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('view-section').style.display = 'block';
+            document.getElementById('edit-section').style.display = 'none';
+            
+            document.getElementById('view-name').innerText = sp.name;
+            document.getElementById('view-desc').innerHTML = sp.desc;
+            document.getElementById('view-gallery').innerHTML = sp.images.map(img => `<img src="/${img}">`).join('');
+        }
+
+        function enterEditMode() {
+            document.getElementById('view-section').style.display = 'none';
+            document.getElementById('edit-section').style.display = 'block';
+            document.getElementById('edit-name').innerText = "編輯：" + currentSp.name;
+            document.getElementById('editor').value = currentSp.desc;
+        }
+
+        function exitEditMode() {
+            selectSpecies(currentFamily, currentSp);
+        }
+
+        async function saveChanges() {
+            const newDesc = document.getElementById('editor').value;
+            const r = await fetch('/api/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ family: currentFamily, name: currentSp.name, desc: newDesc })
+            });
+            if (r.ok) {
+                currentSp.desc = newDesc;
+                alert("儲存成功！");
+                exitEditMode();
+            }
+        }
+
+        async function uploadImage() {
+            const input = document.getElementById('file-input');
+            if (input.files.length === 0) return;
+            
+            const formData = new FormData();
+            formData.append('image', input.files[0]);
+            formData.append('family', currentFamily);
+            formData.append('name', currentSp.name);
+            
+            const r = await fetch('/api/upload', { method: 'POST', body: formData });
+            if (r.ok) {
+                const res = await r.json();
+                currentSp.images.push(res.path);
+                alert("上傳成功！");
+                selectSpecies(currentFamily, currentSp);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
