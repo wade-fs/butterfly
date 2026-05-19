@@ -61,32 +61,39 @@ def scrape_butterfly_to_local():
     """
 
     for family in families:
-        print(f"\n>>> 正在抓取家族連結: {family}")
+        print(f"\n>>> 正在讀取頁面: {family}")
         html_content += f"<h2 class='family-title'>{family}</h2>\n"
         
         try:
             r = requests.get(base_url + urllib.parse.quote(family), headers=headers, timeout=15)
             soup = BeautifulSoup(r.text, 'html.parser')
-        except: continue
+        except: 
+            print(f"    無法讀取 {family} 家族頁面")
+            continue
             
         species_links = []
         for a in soup.find_all('a', href=True):
             href = a['href']
-            if f'/蝴蝶圖鑑/{urllib.parse.quote(family)}/' in href:
+            # 直接檢查連結是否包含科別名稱 (處理網址編碼或非編碼的情況)
+            decoded_href = urllib.parse.unquote(href)
+            if f'/蝴蝶圖鑑/{family}/' in decoded_href:
                 url = 'https://sites.google.com' + href
-                if url not in species_links: species_links.append(url)
+                if url not in species_links:
+                    species_links.append(url)
                     
-        print(f"    找到 {len(species_links)} 個物種，開始平行下載...")
+        print(f"    找到 {len(species_links)} 個物種，開始下載...")
         
         for sp_url in species_links: 
             sp_name = urllib.parse.unquote(sp_url.split('/')[-1])
             try:
                 r_sp = requests.get(sp_url, headers=headers, timeout=15)
+                # 使用正則表達式抓取圖片網址
                 img_urls = list(set(re.findall(r'https://lh3.googleusercontent.com/[^"\\ &>]+', r_sp.text)))
                 
                 download_tasks = []
                 valid_paths = []
                 for idx, img_url in enumerate(img_urls):
+                    # 過濾小圖標
                     if any(x in img_url for x in ['=w16383', '=w128', '=s128']) or len(img_url) < 50:
                         continue
                     
@@ -96,7 +103,7 @@ def scrape_butterfly_to_local():
                     download_tasks.append((img_url, local_path, headers))
                     valid_paths.append(f"images/{filename}")
                 
-                # 使用多執行緒平行下載該物種的所有圖片
+                # 平行下載
                 with ThreadPoolExecutor(max_workers=5) as executor:
                     executor.map(download_image, download_tasks)
                 
@@ -109,6 +116,8 @@ def scrape_butterfly_to_local():
                     html_content += f"  </div>\n"
                     html_content += f"</div>\n"
                     print(f"      [完成] {sp_name} ({len(valid_paths)}張圖)")
+                else:
+                    print(f"      [警告] {sp_name} 找不到圖片")
             except:
                 print(f"      [失敗] {sp_name}")
             
