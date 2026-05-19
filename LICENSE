@@ -1,0 +1,32 @@
+MIT License
+
+Copyright (c) 2026 Wade
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+### 重要聲明 (Important Disclaimer)
+
+本專案之程式碼採用 MIT 授權，但透過本程式抓取之資料（包含但不限於文字說明、圖片、圖鑑內容）其著作權歸屬原始來源網站：
+
+**[臺灣蝴蝶網路圖鑑](https://sites.google.com/view/butterfly-tw/)**
+**著作權人：社團法人台灣蝴蝶保育學會 (The Butterfly Conservation Society of Taiwan)**
+
+使用者在使用本程式抓取資料時，必須遵守原始來源之授權規定。本專案僅供個人學習與研究使用，嚴禁將抓取之內容用於商業用途或未經授權之散佈。如需轉載、分享或使用該網站內容，請務必先與「台灣蝴蝶保育學會」聯繫取得授權。

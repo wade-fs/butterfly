@@ -106,6 +106,9 @@ def generate_html_embedded(db, base_dir):
             <div class="sidebar-header">
                 <h2 style="margin:0;">🦋 臺灣蝴蝶圖鑑</h2>
                 <div style="font-size:0.8em; margin-top:5px; opacity:0.5;">本地完整版 (點擊載入)</div>
+                <div style="font-size:0.7em; margin-top:5px; opacity:0.4;">
+                    資料來源：<a href="https://sites.google.com/view/butterfly-tw/" target="_blank" style="color: #3498db; text-decoration: none;">臺灣蝴蝶網路圖鑑</a>
+                </div>
             </div>
             <div class="sidebar-list" id="sidebar-list"></div>
         </div>
